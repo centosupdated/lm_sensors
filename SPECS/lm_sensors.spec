@@ -1,6 +1,6 @@
 Name: lm_sensors
 Version: 3.3.4
-Release: 8%{?dist}
+Release: 10%{?dist}
 Summary: Hardware monitoring tools
 Group: Applications/System
 License: LGPLv2+ and GPLv3+ and GPLv2+ and Verbatim and Public domain
@@ -171,6 +171,12 @@ fi
 
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.3.4-10
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.3.4-9
+- Mass rebuild 2013-12-27
+
 * Mon Sep 09 2013 Jaromir Capik <jcapik@redhat.com> - 3.3.4-8
 - Fixing use of uninitialized 'vendor_id' value on ppc (#996590)
 - Fixing bogus date in the changelog
