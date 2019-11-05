@@ -7,7 +7,7 @@
 
 Name: lm_sensors
 Version: 3.4.0
-Release: 17.%{date}git%{shortcommit}%{?dist}
+Release: 20.%{date}git%{shortcommit}%{?dist}
 Summary: Hardware monitoring tools
 Group: Applications/System
 
@@ -18,9 +18,9 @@ Group: Applications/System
 # The rest is GPLv2+.
 License: GPLv2+ and Verbatim and MIT
 
-URL: http://github.com/groeck/lm-sensors/
+URL: http://github.com/lm-sensors/lm-sensors/
 
-Source0: http://github.com/groeck/lm-sensors/archive/%{commit}/lm-sensors-%{commit}.tar.gz
+Source0: http://github.com/lm-sensors/lm-sensors/archive/%{commit}/lm-sensors-%{commit}.tar.gz
 Source1: lm_sensors.sysconfig
 # This one was taken from PLD-linux, Thanks!
 Source2: sensord.sysconfig
@@ -30,10 +30,16 @@ Source5: sensord.service
 Source6: sensord-service-wrapper
 Source7: lm_sensors.service
 
+# Upstream patch:
+Patch1: 0001-sensors-detect-Add-detection-of-AMD-Family-17h-model.patch
+# Patch that combines several upstream patches:
+Patch2: 0001-Fix-stale-links-and-outdated-info.patch
+
 Requires: /usr/sbin/modprobe
 %ifarch %{ix86} x86_64
 Requires: /usr/sbin/dmidecode
 %endif
+Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 Requires(post): systemd-units
 BuildRequires: kernel-headers >= 2.2.16, bison, libsysfs-devel, flex, gawk
 BuildRequires: perl-generators
@@ -71,6 +77,7 @@ when building applications that make use of sensor data.
 Summary: Daemon that periodically logs sensor readings
 Group: System Environment/Daemons
 Requires: %{name} = %{version}-%{release}
+Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 # One man page is licensed Verbatim (prog/sensord/sensord.8). Files from
 # dist-git are licensed MIT according to the FPCA. The rest is GPLv2+.
 License: GPLv2+ and Verbatim and MIT
@@ -82,6 +89,8 @@ database, and warns of sensor alarms.
 
 %prep
 %setup -q -n lm-sensors-%{commit}
+%patch1 -p1
+%patch2 -p1
 
 # Remove currently unused files to make sure we've got the license right
 rm -f prog/init/sysconfig-lm_sensors-convert prog/hotplug/unhide_ICH_SMBus
@@ -203,6 +212,18 @@ fi
 
 
 %changelog
+* Mon May 06 2019 Ondřej Lysoněk <olysonek@redhat.com> - 3.4.0-20.20180522git70f7e08
+- Added explicit Requires on lm_sensors-libs
+- Resolves: rhbz#1706145
+
+* Fri May 03 2019 Ondřej Lysoněk <olysonek@redhat.com> - 3.4.0-19.20180522git70f7e08
+- Fixed stale links and outdated info
+- Resolves: rhbz#1693347
+
+* Wed Apr 24 2019 Ondřej Lysoněk <olysonek@redhat.com> - 3.4.0-18.20180522git70f7e08
+- Detect AMD Rome - Family 17h model 30h
+- Resolves: rhbz#1650191
+
 * Tue Jul 17 2018 Ondřej Lysoněk <olysonek@redhat.com> - 3.4.0-17.20180522git70f7e08
 - Corrected the License tag
 
