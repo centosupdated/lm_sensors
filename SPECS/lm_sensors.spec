@@ -7,7 +7,7 @@
 
 Name: lm_sensors
 Version: 3.4.0
-Release: 20.%{date}git%{shortcommit}%{?dist}
+Release: 21.%{date}git%{shortcommit}%{?dist}
 Summary: Hardware monitoring tools
 Group: Applications/System
 
@@ -34,6 +34,12 @@ Source7: lm_sensors.service
 Patch1: 0001-sensors-detect-Add-detection-of-AMD-Family-17h-model.patch
 # Patch that combines several upstream patches:
 Patch2: 0001-Fix-stale-links-and-outdated-info.patch
+# Upstream commit c28d20d19d620f42d:
+Patch3: 0001-sensors-detect-Fix-printing-CPU-info-on-ppc-and-arm.patch
+# Patch that combines upstream commits 5c900c7e851cc and f1e1a7607caa96b,
+# with the version string modified from 3.5.0+git to 3.4.0+git. Drop/modify
+# this patch on rebase.
+Patch4: fix-unexpanded-revision-strings.patch
 
 Requires: /usr/sbin/modprobe
 %ifarch %{ix86} x86_64
@@ -91,6 +97,8 @@ database, and warns of sensor alarms.
 %setup -q -n lm-sensors-%{commit}
 %patch1 -p1
 %patch2 -p1
+%patch3 -p1
+%patch4 -p1
 
 # Remove currently unused files to make sure we've got the license right
 rm -f prog/init/sysconfig-lm_sensors-convert prog/hotplug/unhide_ICH_SMBus
@@ -212,6 +220,12 @@ fi
 
 
 %changelog
+* Fri Oct 18 2019 Ondřej Lysoněk <olysonek@redhat.com> - 3.4.0-21.20180522git70f7e08
+- Fix printing CPU info on non-x86 architectures in sensors-detect
+- Resolves: rhbz#1752854
+- Fix printing lm_sensors version in sensors-detect and pwmconfig
+- Resolves: rhbz#1677414
+
 * Mon May 06 2019 Ondřej Lysoněk <olysonek@redhat.com> - 3.4.0-20.20180522git70f7e08
 - Added explicit Requires on lm_sensors-libs
 - Resolves: rhbz#1706145
