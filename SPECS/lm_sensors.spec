@@ -7,7 +7,7 @@
 
 Name: lm_sensors
 Version: 3.4.0
-Release: 21.%{date}git%{shortcommit}%{?dist}
+Release: 22.%{date}git%{shortcommit}%{?dist}
 Summary: Hardware monitoring tools
 Group: Applications/System
 
@@ -40,6 +40,8 @@ Patch3: 0001-sensors-detect-Fix-printing-CPU-info-on-ppc-and-arm.patch
 # with the version string modified from 3.5.0+git to 3.4.0+git. Drop/modify
 # this patch on rebase.
 Patch4: fix-unexpanded-revision-strings.patch
+# Upstream commit 5deee7d0c301df779:
+Patch5: 0001-sensors-detect-Add-support-for-AMD-CPU-Family-19h.patch
 
 Requires: /usr/sbin/modprobe
 %ifarch %{ix86} x86_64
@@ -99,6 +101,7 @@ database, and warns of sensor alarms.
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
+%patch5 -p1
 
 # Remove currently unused files to make sure we've got the license right
 rm -f prog/init/sysconfig-lm_sensors-convert prog/hotplug/unhide_ICH_SMBus
@@ -220,6 +223,10 @@ fi
 
 
 %changelog
+* Fri Oct 30 2020 Artem Egorenkov <aegorenk@redhat.com> - 3.4.0-22.20180522git70f7e08
+- Add support for AMD CPU Family 19h
+- Resolves: rhbz#1846847
+
 * Fri Oct 18 2019 Ondřej Lysoněk <olysonek@redhat.com> - 3.4.0-21.20180522git70f7e08
 - Fix printing CPU info on non-x86 architectures in sensors-detect
 - Resolves: rhbz#1752854
