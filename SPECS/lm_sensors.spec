@@ -7,7 +7,7 @@
 
 Name: lm_sensors
 Version: 3.4.0
-Release: 22.%{date}git%{shortcommit}%{?dist}
+Release: 23.%{date}git%{shortcommit}%{?dist}
 Summary: Hardware monitoring tools
 Group: Applications/System
 
@@ -29,6 +29,7 @@ Source4: lm_sensors-modprobe-r-wrapper
 Source5: sensord.service
 Source6: sensord-service-wrapper
 Source7: lm_sensors.service
+Source8: lm_sensors-wrapper
 
 # Upstream patch:
 Patch1: 0001-sensors-detect-Add-detection-of-AMD-Family-17h-model.patch
@@ -42,6 +43,8 @@ Patch3: 0001-sensors-detect-Fix-printing-CPU-info-on-ppc-and-arm.patch
 Patch4: fix-unexpanded-revision-strings.patch
 # Upstream commit 5deee7d0c301df779:
 Patch5: 0001-sensors-detect-Add-support-for-AMD-CPU-Family-19h.patch
+# Upstream commit a0ef84f6583dbf427ff5a3534528e1e72bd00137:
+Patch6: lm_sensors-3.4.0-allow_no_sensors.patch
 
 Requires: /usr/sbin/modprobe
 %ifarch %{ix86} x86_64
@@ -102,6 +105,7 @@ database, and warns of sensor alarms.
 %patch3 -p1
 %patch4 -p1
 %patch5 -p1
+%patch6 -p1
 
 # Remove currently unused files to make sure we've got the license right
 rm -f prog/init/sysconfig-lm_sensors-convert prog/hotplug/unhide_ICH_SMBus
@@ -144,6 +148,7 @@ install -pm 644 sensord.service              $RPM_BUILD_ROOT%{_unitdir}
 mkdir -p $RPM_BUILD_ROOT%{_libexecdir}/%{name}
 install -pm 755 %{SOURCE3} $RPM_BUILD_ROOT%{_libexecdir}/%{name}/lm_sensors-modprobe-wrapper
 install -pm 755 %{SOURCE4} $RPM_BUILD_ROOT%{_libexecdir}/%{name}/lm_sensors-modprobe-r-wrapper
+install -pm 755 %{SOURCE8} $RPM_BUILD_ROOT%{_libexecdir}/%{name}/lm_sensors-wrapper
 
 # sensord service wrapper
 install -pm 755 %{SOURCE6} $RPM_BUILD_ROOT%{_libexecdir}/%{name}/sensord-service-wrapper
@@ -201,6 +206,7 @@ fi
 %{_unitdir}/fancontrol.service
 %dir %{_libexecdir}/%{name}
 %{_libexecdir}/%{name}/lm_sensors-modprobe*wrapper
+%{_libexecdir}/%{name}/lm_sensors-wrapper
 %exclude %{_sbindir}/sensord
 %exclude %{_mandir}/man8/sensord.8.gz
 
@@ -223,6 +229,10 @@ fi
 
 
 %changelog
+* Thu Feb 25 2021 Artem Egorenkov <aegorenk@redhat.com> - 3.4.0-23
+- New flag for no sensors added. This flag is used in VM environment
+  to make sensors binaries not fail if no sensors was detected.
+
 * Fri Oct 30 2020 Artem Egorenkov <aegorenk@redhat.com> - 3.4.0-22.20180522git70f7e08
 - Add support for AMD CPU Family 19h
 - Resolves: rhbz#1846847
