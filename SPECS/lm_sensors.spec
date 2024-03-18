@@ -7,7 +7,7 @@
 
 Name: lm_sensors
 Version: 3.4.0
-Release: 8.%{date}git%{shortcommit}%{?dist}
+Release: 8.%{date}git%{shortcommit}%{?dist}.1
 Summary: Hardware monitoring tools
 Group: Applications/System
 License: LGPLv2+ and GPLv3+ and GPLv2+ and Verbatim and Public Domain
@@ -23,6 +23,7 @@ Source1: lm_sensors.sysconfig
 Source2: sensord.sysconfig
 Source3: lm_sensors-modprobe
 Source4: lm_sensors-modprobe-r
+Source5: lm_sensors-wrapper
 
 Patch0: lm_sensors-3.3.4-lm_sensors-service-modprobe-warnings.patch
 Patch1: lm_sensors-3.4.0-fix-systemd-paths.patch
@@ -41,6 +42,9 @@ Patch7: 0001-sensors-detect-Add-detection-of-AMD-Family-17h-model.patch
 # sensors.conf.default is downstream-only, but can be dropped if lm_sensors
 # is rebased to 3.5.0 or later.
 Patch8: 0001-Fix-stale-links-and-outdated-info.patch
+# Backport from upstream a0ef84f6583dbf427ff5a3534528e1e72bd00137
+# Added patch to prog/init/lm_sensors.service to use lm_sensors-wrapper
+Patch9: lm_sensors-3.4.0-allow_no_sensors.patch
 
 %ifarch %{ix86} x86_64
 Requires: /usr/sbin/dmidecode
@@ -95,6 +99,7 @@ database, and warns of sensor alarms.
 %patch6 -p1
 %patch7 -p1
 %patch8 -p1
+%patch9 -p1
 
 mv prog/init/README prog/init/README.initscripts
 chmod -x prog/init/fancontrol.init
@@ -135,6 +140,7 @@ install -pm 644 prog/init/fancontrol.service $RPM_BUILD_ROOT%{_unitdir}
 mkdir -p $RPM_BUILD_ROOT%{_libexecdir}/%{name}
 install -pm 755 %{SOURCE3} $RPM_BUILD_ROOT%{_libexecdir}/%{name}/modprobe
 install -pm 755 %{SOURCE4} $RPM_BUILD_ROOT%{_libexecdir}/%{name}/modprobe-r
+install -pm 755 %{SOURCE5} $RPM_BUILD_ROOT%{_libexecdir}/%{name}/lm_sensors-wrapper
 
 
 # Note non standard systemd scriptlets, since reload / stop makes no sense
@@ -185,6 +191,7 @@ fi
 %{_unitdir}/lm_sensors.service
 %{_unitdir}/fancontrol.service
 %{_libexecdir}/%{name}/modprobe*
+%{_libexecdir}/%{name}/lm_sensors-wrapper
 %config(noreplace) %{_sysconfdir}/sysconfig/lm_sensors
 %exclude %{_sbindir}/sensord
 %exclude %{_mandir}/man8/sensord.8.gz
@@ -206,6 +213,11 @@ fi
 
 
 %changelog
+* Sun Dec 10 2023 Bryan Mason <bmason@redhat.com> - 3.4.0-8.20160601gitf9185e5.el7_9.1
+- New flag for no sensors added. This flag is used in VM environment
+  to make sensors binaries not fail if no sensors was detected.
+- Resolves: RHEL-17699
+  
 * Wed Mar 27 2019 Ondřej Lysoněk <olysonek@redhat.com> - 3.4.0-8.20160601gitf9185e5
 - Fixed stale links and outdated info
 - Resolves: rhbz#1356253
